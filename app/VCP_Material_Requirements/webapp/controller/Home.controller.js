@@ -1280,7 +1280,7 @@ sap.ui.define(
                     ]);
                     const res = JSON.parse(params.getForecastCIRTel).res;
                     if (Object.keys(JSON.parse(params.getForecastCIRTel).res).length > 0) {
-                        const key = `${tabledata[0].LOCATION_ID}|${tabledata[0].PRODUCT_ID}|${tabledata[0].VERSION}|${tabledata[0].SCENARIO}`
+                        const key = `${tabledata[0].FACTORY_LOC}|${tabledata[0].PRODUCT_ID}|${tabledata[0].VERSION}|${tabledata[0].SCENARIO}`
                         const data = res[filters[week]][key].data;
                         tabledata.forEach(item => {
                             item.ACT_QTY = data[item.UNIQUE_ID]?.ACT_QTY ?? 0;
