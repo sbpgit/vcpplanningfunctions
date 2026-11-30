@@ -174,6 +174,7 @@ sap.ui.define(
                     that.getView().addDependent(that.uniqueIDTable);
                 }
             },
+
             onAfterRendering: function () {
                 that.addScrollEvent();
                 that.getVariantData();
@@ -183,9 +184,11 @@ sap.ui.define(
                 that.oUniqueControl = this.byId("uniqueButtonControl");
                 that.oGModel.setProperty("/initialClear", "Y");
             },
+
             onFilterBarInit: function (params) {
                 that.smartFilterBar = params.getSource();
             },
+
             onGo: async function (params) {
                 if (that.dataReady) {
                     const bPressed = this.getView().byId("idToggleAR").getPressed();
@@ -455,6 +458,7 @@ sap.ui.define(
                 }
                 return data.sort((a, b) => new Date(a.date) - new Date(b.date));
             },
+
             getFilters() {
                 var aTableFilters = that.FilterBar.getFilterGroupItems().reduce(
                     function (aResult, oFilterGroupItem) {
@@ -494,6 +498,7 @@ sap.ui.define(
                 );
                 return aTableFilters;
             },
+
             readAllData(entity, urlParameters, filter = []) {
                 let allResults = [];
                 let skip = 0;
@@ -572,10 +577,17 @@ sap.ui.define(
                         const type = selType[j];
 
                         if (type === "Actual Component Quantity") {
+                            // 30-11-2026 ACTUAL_QTY_SUM getting null, assigned  ACTUAL_QTY_SUM instead of ACTUAL_QTY_SUM
+                            // ProcessData.push({
+                            //     ...el,
+                            //     Type: "Actual Component Quantity",
+                            //     Value: el.ACTUAL_QTY_SUM,
+                            // }); 
+
                             ProcessData.push({
                                 ...el,
                                 Type: "Actual Component Quantity",
-                                Value: el.ACTUAL_QTY_SUM,
+                                Value: el.TOTAL_QTY_SUM,
                             });
                         }
 
@@ -2679,10 +2691,10 @@ sap.ui.define(
                     .getModel("aModel")
                     .read("/getVariantHeader", {
                         // filters: [oFinalFilter],
-                        headers:{
-                        "x-user-id":variantUser,
-                        "x-app-name":appName
-                    },
+                        headers: {
+                            "x-user-id": variantUser,
+                            "x-app-name": appName
+                        },
                         success: function (oData) {
                             oData.results = oData.results.map(item => ({
                                 ...item,
