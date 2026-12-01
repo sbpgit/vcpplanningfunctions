@@ -125,7 +125,7 @@
                                                     <Label text="Actual Component Quantity" textAlign="Center" width="100%"/>
                                                 </table:multiLabels>
                                                 <table:template>
-                                                    <Text text="{ACT_QTY}"/>
+                                                    <Text text="{ACTUAL_QTY_SUM}"/>
                                                 </table:template>
                                             </table:Column>
                                             <table:Column>
