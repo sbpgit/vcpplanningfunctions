@@ -218,8 +218,8 @@ sap.ui.define(
           if (sap.ushell) {
             that.sUser = sap.ushell?.Container?.getService("UserInfo")?.getEmail()
           }
-          if(!that.sUser){
-            that.sUser='null';
+          if (!that.sUser) {
+            that.sUser = 'null';
           }
           that.unqData = [];
           that.fullFiltereData = [];
@@ -3106,29 +3106,89 @@ sap.ui.define(
           return [...mismatchDate]; // Return array
         },
         // *******************************Handle Download***********************************
+
+        // added headers colum 02-12-2026 // previous download function headers not showing
         onPressDownload: function () {
           var hot = that.hot;
-          if (hot) {
-            var exportPlugin = hot.getPlugin("exportFile");
 
-            exportPlugin.downloadFile("csv", {
-              bom: false,
-              columnDelimiter: ",",
-              columnHeaders: true,
-              exportHiddenColumns: true,
-              exportHiddenRows: true,
-              fileExtension: "csv",
-              filename: `${that.sTitle}_[YYYY]-[MM]-[DD]`,
-              mimeType: "text/csv",
-              rowDelimiter: "\r\n",
-              rowHeaders: false,
-            });
-          } else {
-            MessageToast.show(
-              "Select * filters and load the table before downloading"
-            );
+          if (!hot) {
+            MessageToast.show("Load the table before downloading");
+            return;
           }
+
+          var exportPlugin = hot.getPlugin("exportFile");
+
+          // Get all column headers
+          var headers = hot.getColHeader();
+
+          // Export data without headers
+          var csvData = exportPlugin.exportAsString("csv", {
+            columnHeaders: false,
+            exportHiddenColumns: true,
+            exportHiddenRows: true,
+            rowHeaders: false
+          });
+
+          // Add headers manually
+          var finalCSV = headers.join(",") + "\r\n" + csvData;
+
+          // Create downloadable CSV
+          var blob = new Blob(
+            ["\uFEFF" + finalCSV],
+            { type: "text/csv;charset=utf-8;" }
+          );
+
+          var url = URL.createObjectURL(blob);
+          var link = document.createElement("a");
+
+          link.href = url;
+          link.download = that.sTitle + ".csv";
+
+          document.body.appendChild(link);
+          link.click();
+
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
         },
+
+
+        // onPressDownload: function () {
+        //   var hot = that.hot;
+        //   if (hot) {
+        //     var exportPlugin = hot.getPlugin("exportFile");
+
+        //     console.log("Handsontable version:", Handsontable.version);
+
+        //     console.log(
+        //       "Export plugin:",
+        //       that.hot.getPlugin("exportFile").isEnabled()
+        //     );
+
+        //     console.log(
+        //       "Column headers:",
+        //       that.hot.getColHeader()
+        //     );
+
+        //     exportPlugin.downloadFile("csv", {
+        //       bom: false,
+        //       columnDelimiter: ",",
+        //       columnHeaders: true,
+        //       exportHiddenColumns: true,
+        //       exportHiddenRows: true,
+        //       fileExtension: "csv",
+        //       filename: `${that.sTitle}_[YYYY]-[MM]-[DD]`,
+        //       mimeType: "text/csv",
+        //       rowDelimiter: "\r\n",
+        //       rowHeaders: false,
+        //     });
+        //     console.log("CSV output:", csvData);
+        //     console.log("First two rows:", csvData.split(/\r?\n/).slice(0, 2));
+        //   } else {
+        //     MessageToast.show(
+        //       "Select * filters and load the table before downloading"
+        //     );
+        //   }
+        // },
         // *******************************Handle Publish************************************
         checkAuthPublish: function () {
           var mLocs = that.arrManLoc,
@@ -3762,9 +3822,9 @@ sap.ui.define(
           this.getView()
             .getModel("oModel")
             .read("/getVariantHeader", {
-              headers:{
-                        "x-user-id":variantUser,
-                        "x-app-name":appName
+              headers: {
+                "x-user-id": variantUser,
+                "x-app-name": appName
               },
               // filters: [oFinalFilter],
               success: function (oData) {
