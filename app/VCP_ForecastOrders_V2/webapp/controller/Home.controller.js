@@ -2491,34 +2491,121 @@ sap.ui.define(
             }
 
             // --- Infinite Scroll Listener ---
-            const wtHolder = document.querySelector('.wtHolder');
-            if (wtHolder) {
-              wtHolder.addEventListener('scroll', function () {
-                if (that.isLoadingMore || that.loadedRows >= that.fullData.length) return;
+            // const wtHolder = document.querySelector('.wtHolder');
+            // if (wtHolder) {
+            //   wtHolder.addEventListener('scroll', function () {
+            //     if (that.isLoadingMore || that.loadedRows >= that.fullData.length) return;
 
-                const { scrollTop, scrollHeight, clientHeight } = wtHolder;
+            //     const { scrollTop, scrollHeight, clientHeight } = wtHolder;
 
-                if (scrollTop + clientHeight >= scrollHeight - 200) {
-                  that.isLoadingMore = true;
-                  that.exlVbox.setBusy(true);
+            //     if (scrollTop + clientHeight >= scrollHeight - 200) {
+            //       that.isLoadingMore = true;
+            //       that.exlVbox.setBusy(true);
+
+            //       const nextChunk = that.fullData.slice(
+            //         that.loadedRows,
+            //         that.loadedRows + that.chunkSize
+            //       );
+
+            //       if (nextChunk.length > 0) {
+            //         const currentData = that.hot.getSourceData();
+            //         that.hot.loadData(currentData.concat(nextChunk));
+            //         that.loadedRows += nextChunk.length;
+            //         console.log(`Loaded ${that.loadedRows} / ${that.fullData.length} rows`);
+            //       }
+
+            //       that.exlVbox.setBusy(false);
+            //       setTimeout(() => { that.isLoadingMore = false; }, 300);
+            //     }
+            //   });
+            // }
+
+            // --- Infinite Scroll Setup --- 29-12-2026
+
+            const rootElement = that.hot.rootElement;
+
+            // Remove old listener
+            if (that._hotScrollRoot && that._hotScrollHandler) {
+              that._hotScrollRoot.removeEventListener(
+                "scroll",
+                that._hotScrollHandler,
+                true
+              );
+            }
+
+            that._hotScrollHandler = function (event) {
+
+              const wtHolder = event.target.closest?.(".wtHolder");
+
+              if (!wtHolder || !rootElement.contains(wtHolder)) {
+                return;
+              }
+
+              if (
+                that.isLoadingMore ||
+                that.loadedRows >= that.fullData.length
+              ) {
+                return;
+              }
+
+              const remainingScroll =
+                wtHolder.scrollHeight -
+                wtHolder.scrollTop -
+                wtHolder.clientHeight;
+
+              if (remainingScroll <= 200) {
+
+                that.isLoadingMore = true;
+                that.exlVbox.setBusy(true);
+
+                try {
 
                   const nextChunk = that.fullData.slice(
                     that.loadedRows,
                     that.loadedRows + that.chunkSize
                   );
 
-                  if (nextChunk.length > 0) {
+                  if (nextChunk.length) {
+
                     const currentData = that.hot.getSourceData();
-                    that.hot.loadData(currentData.concat(nextChunk));
+
+                    that.hot.updateData(
+                      currentData.concat(nextChunk)
+                    );
+
                     that.loadedRows += nextChunk.length;
-                    console.log(`Loaded ${that.loadedRows} / ${that.fullData.length} rows`);
+
+                    console.log(
+                      "Loaded rows:",
+                      that.loadedRows,
+                      "Total rows:",
+                      that.fullData.length
+                    );
                   }
 
+                } catch (error) {
+
+                  console.error("Scroll loading failed:", error);
+
+                } finally {
+
                   that.exlVbox.setBusy(false);
-                  setTimeout(() => { that.isLoadingMore = false; }, 300);
+
+                  setTimeout(() => {
+                    that.isLoadingMore = false;
+                  }, 300);
                 }
-              });
-            }
+              }
+            };
+
+            that._hotScrollRoot = rootElement;
+
+            rootElement.addEventListener(
+              "scroll",
+              that._hotScrollHandler,
+              true
+            );
+
 
             that.exlVbox.setBusy(false);
             that.addScrollAlign();
