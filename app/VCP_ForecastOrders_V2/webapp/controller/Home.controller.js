@@ -219,7 +219,7 @@ sap.ui.define(
             that.sUser = sap.ushell?.Container?.getService("UserInfo")?.getEmail()
           }
           if (!that.sUser) {
-            that.sUser = 'null';
+            that.sUser =  'null';
           }
           that.unqData = [];
           that.fullFiltereData = [];
@@ -1437,28 +1437,70 @@ sap.ui.define(
               break;
           }
         },
+        // onPanelExpand: function (params) {
+        //   const isExpanded = params.getParameters().expand;
+
+        //   if (that.hot) {
+        //     let newHeight = isExpanded ? "40vh" : "61vh";
+
+        //     // Update the height property in the model
+        //     that.oGModel.setProperty("/hotHeight", newHeight);
+
+        //     // Convert 'vh' to pixels dynamically
+        //     let computedHeight =
+        //       window.innerHeight * (parseInt(newHeight) / 100);
+
+        //     // Update Handsontable settings dynamically
+        //     that.hot.updateSettings({
+        //       height: computedHeight,
+        //     });
+
+        //     // Re-render Handsontable
+        //     that.hot.render();
+        //   }
+        // },
+
+
         onPanelExpand: function (params) {
+
           const isExpanded = params.getParameters().expand;
+          const newHeight = isExpanded ? "40vh" : "61vh";
 
-          if (that.hot) {
-            let newHeight = isExpanded ? "40vh" : "61vh";
+          that.oGModel.setProperty("/hotHeight", newHeight);
 
-            // Update the height property in the model
-            that.oGModel.setProperty("/hotHeight", newHeight);
+          if (!that.hot) {
+            return;
+          }
 
-            // Convert 'vh' to pixels dynamically
-            let computedHeight =
-              window.innerHeight * (parseInt(newHeight) / 100);
+          // Wait for SAPUI5 panel expand/collapse animation
+          setTimeout(function () {
 
-            // Update Handsontable settings dynamically
+            if (!that.hot) {
+              return;
+            }
+
             that.hot.updateSettings({
-              height: computedHeight,
+              height: newHeight
             });
 
-            // Re-render Handsontable
-            that.hot.render();
-          }
+            // Refresh Handsontable dimensions after layout completion
+            requestAnimationFrame(function () {
+
+              if (that.hot) {
+
+                if (typeof that.hot.refreshDimensions === "function") {
+                  that.hot.refreshDimensions();
+                }
+
+                that.hot.render();
+              }
+
+            });
+
+          }, 300);
         },
+
+
         onGo: async function () {
           if (!that.GO_IS_READY) return;
           if (!that.calWeekData || !that.calWeekData.length)
